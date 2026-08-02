@@ -17,24 +17,24 @@
             background-size: cover;
         }
         .container { 
-            background: rgba(255, 255, 255, 0.3); 
+            background: rgba(255, 255, 255, 0.35); 
             backdrop-filter: blur(12px); 
             padding: 30px 20px; 
             border-radius: 20px; 
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.6);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); 
             max-width: 400px;
             width: 100%;
             text-align: center;
         }
         h2 { color: #03045e; margin-bottom: 5px; }
-        p { color: #1b263b; font-size: 14px; margin-bottom: 20px; }
+        p { color: #1b263b; font-size: 14px; margin-bottom: 20px; font-weight: 600; }
         input { 
             width: 100%; 
             padding: 14px; 
             margin-bottom: 12px; 
             font-size: 15px; 
-            background: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.8);
             border: 1px solid #fff;
             border-radius: 10px;
             box-sizing: border-box;
@@ -59,9 +59,11 @@
             border-radius: 10px; 
             display: none; 
             font-weight: bold;
+            line-height: 1.5;
+            text-align: right;
         }
-        .danger { background-color: #fce8e6; color: #c5221f; }
-        .safe { background-color: #e6f4ea; color: #137333; }
+        .danger { background-color: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
+        .safe { background-color: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
     </style>
 </head>
 <body>
@@ -91,37 +93,43 @@
 
             resultBox.style.display = "block";
             resultBox.className = "result";
-            resultBox.innerHTML = "جاري الفحص...";
+            resultBox.innerHTML = "جاري الاتصال بقاعدة البيانات وفحص التداخلات...";
 
             try {
-                const res1 = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${drug1}`);
-                const data1 = await res1.json();
+                // استخدام وسيط آمن لجلب كود الدواء الأول
+                const res1 = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${drug1}`)}`);
+                const json1 = await res1.json();
+                const data1 = JSON.parse(json1.contents);
                 const rxcui1 = data1.idGroup.rxnormId ? data1.idGroup.rxnormId[0] : null;
 
-                const res2 = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${drug2}`);
-                const data2 = await res2.json();
+                // استخدام وسيط آمن لجلب كود الدواء الثاني
+                const res2 = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${drug2}`)}`);
+                const json2 = await res2.json();
+                const data2 = JSON.parse(json2.contents);
                 const rxcui2 = data2.idGroup.rxnormId ? data2.idGroup.rxnormId[0] : null;
 
                 if(!rxcui1 || !rxcui2) {
-                    resultBox.innerHTML = "⚠️ لم يتم التعرف على أحد الأدوية. تأكد من كتابتها بالإنجليزية بشكل صحيح.";
+                    resultBox.innerHTML = "⚠️ لم يتم التعرف على أحد الأدوية. تأكد من كتابتها بالإنجليزية بشكل صحيح (مثال: Aspirin).";
                     resultBox.className = "result danger";
                     return;
                 }
 
-                const interRes = await fetch(`https://rxnav.nlm.nih.gov/REST/interaction/list.json?rxcuis=${rxcui1}+${rxcui2}`);
-                const interData = await interRes.json();
+                // فحص التداخل عبر الوسيط الآمن
+                const interRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(`https://rxnav.nlm.nih.gov/REST/interaction/list.json?rxcuis=${rxcui1}+${rxcui2}`)}`);
+                const interJson = await interRes.json();
+                const interData = JSON.parse(interJson.contents);
 
                 if(interData.fullInteractionTypeGroup) {
                     const desc = interData.fullInteractionTypeGroup[0].fullInteractionType[0].interactionPair[0].description;
-                    resultBox.innerHTML = `🚫 <b>تداخل خطير مكتشف:</b><br>${desc}`;
+                    resultBox.innerHTML = `🚫 <b>تداخل دوائي مكتشف:</b><br><span style="font-weight:normal; font-size:13px; display:block; margin-top:5px;">${desc}</span>`;
                     resultBox.className = "result danger";
                 } else {
-                    resultBox.innerHTML = "✅ <b>آمن:</b> لا توجد تداخلات خطيرة مسجلة.";
+                    resultBox.innerHTML = "✅ <b>آمن إجمالاً:</b> لا توجد تداخلات خطيرة مسجلة لهذا الدمج في قاعدة البيانات.";
                     resultBox.className = "result safe";
                 }
 
             } catch (error) {
-                resultBox.innerHTML = "❌ حدث خطأ في الاتصال بقاعدة البيانات الطبية.";
+                resultBox.innerHTML = "❌ حدث خطأ أثناء الاتصال. تأكد من صحة أسماء الأدوية وحاول مجدداً.";
                 resultBox.className = "result danger";
             }
         }
