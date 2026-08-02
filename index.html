@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leen Pharmacy | السحر المطلق</title>
+    <style>
+        :root {
+            --primary-color: #023e8a;
+            --text-color: #03045e;
+            --danger-bg: rgba(252, 232, 230, 0.85);
+            --danger-text: #c5221f;
+            --safe-bg: rgba(230, 244, 234, 0.85);
+            --safe-text: #137333;
+            --transition: all 0.4s ease;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            padding: 20px; 
+            margin: 0;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80') no-repeat center center fixed;
+            background-size: cover;
+            overflow: hidden; /* لمنع ظهور أشرطة التمرير بسبب المؤثرات */
+            perspective: 1000px;
+        }
+
+        /* حاوية المؤثرات السحرية (الخلفية) */
+        #magic-particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 1. الشهاب العابر */
+        .shooting-star {
+            position: absolute;
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,1));
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: shoot 5s infinite ease-in;
+            opacity: 0;
+            transform: rotate(-45deg);
+        }
+        @keyframes shoot {
+            0% { transform: translateX(100vw) translateY(-100px) rotate(-45deg); opacity: 1; }
+            20% { transform: translateX(-50vw) translateY(100vh) rotate(-45deg); opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* 2. بتلات اللوتس */
+        .petal {
+            position: absolute;
+            background: rgba(255, 117, 143, 0.7);
+            border-radius: 15px 0 15px 0;
+            animation: fall infinite linear;
+            box-shadow: 0 0 5px rgba(255, 117, 143, 0.4);
+        }
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg) translateX(50px); opacity: 0; }
+        }
+
+        /* 3. الأثر المضيء (Bioluminescent Trail) */
+        .trail {
+            position: absolute;
+            width: 8px; height: 8px;
+            background: #00f5ff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00f5ff, 0 0 20px #00f5ff;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: fadeTrail 0.8s forwards;
+            z-index: 9999;
+        }
+        @keyframes fadeTrail {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+        }
+
+        /* 4. تموج الماء (Ripple Effect) */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: rippleAnim 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            z-index: 9998;
+        }
+        @keyframes rippleAnim {
+            0% { width: 0; height: 0; opacity: 1; border-width: 4px; }
+            100% { width: 100px; height: 100px; opacity: 0; border-width: 0px; }
+        }
+
+        /* الفقاعات والغبار */
+        .bubble {
+            position: absolute; bottom: -20px; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 50%; animation: rise infinite ease-in;
+        }
+        .dust {
+            position: absolute; background: rgba(255, 236, 179, 0.8); border-radius: 50%; box-shadow: 0 0 10px rgba(255, 213, 79, 0.9); animation: drift infinite alternate ease-in-out; transition: all 0.5s ease;
+        }
+        body.danger-mode .dust { background: rgba(255, 77, 109, 0.8); box-shadow: 0 0 15px rgba(255, 77, 109, 1); }
+        body.safe-mode .dust { background: rgba(46, 204, 113, 0.8); box-shadow: 0 0 15px rgba(46, 204, 113, 1); }
+        @keyframes rise { 0% { transform: translateY(0) scale(1); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-100vh) scale(1.5); opacity: 0; } }
+        @keyframes drift { 0% { transform: translate(0, 0) scale(1); opacity: 0.1; } 50% { opacity: 0.9; } 100% { transform: translate(40px, -40px) scale(1.3); opacity: 0.1; } }
+
+        /* حاوية التصميم (مع تأثير الـ 3D Parallax ولمعان الزجاج) */
+        .container { 
+            position: relative;
+            background: rgba(255, 255, 255, 0.25); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px); 
+            padding: 35px 25px; 
+            border-radius: 25px; 
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); 
+            max-width: 420px;
+            width: 100%;
+            z-index: 10;
+            overflow: hidden; /* ضروري للمعان */
+            transition: transform 0.1s ease-out, border-color 0.5s, box-shadow 0.5s;
+            transform-style: preserve-3d; /* للـ 3D */
+            animation: fadeInPage 0.8s forwards;
+        }
+
+        /* 5. لمعان الزجاج (Glass Shine) */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            animation: glassShine 6s infinite;
+            pointer-events: none;
+            z-index: 20;
+        }
+        @keyframes glassShine {
+            0% { left: -150%; }
+            20% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        @keyframes shakeAlert { 0%, 100% { transform: translateX(0) scale(1); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-6px) scale(1.02); } 20%, 40%, 60%, 80% { transform: translateX(6px) scale(1.02); } }
+        .shake-danger { animation: shakeAlert 0.6s cubic-bezier(.36,.07,.19,.97) both; border-color: rgba(255, 77, 109, 0.8) !important; box-shadow: 0 0 40px rgba(255, 77, 109, 0.5) !important; }
+        .glow-safe { border-color: rgba(46, 204, 113, 0.8) !important; box-shadow: 0 0 40px rgba(46, 204, 113, 0.5) !important; }
+        @keyframes fadeInPage { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header-area { text-align: center; margin-bottom: 25px; transform: translateZ(30px); /* بعد 3D */ }
+
+        .flower-icon { width: 65px; height: 65px; margin-bottom: 5px; animation: floatGlow 3s ease-in-out infinite; }
+        @keyframes floatGlow { 0% { transform: translateY(0px) scale(1); filter: drop-shadow(0 0 5px rgba(255, 77, 109, 0.4)); } 50% { transform: translateY(-8px) scale(1.05); filter: drop-shadow(0 0 20px rgba(255, 77, 109, 0.9)); } 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 0 5px rgba(255, 77, 109, 0.4)); } }
+
+        h2 { margin: 0; color: #03045e; font-size: 28px; font-weight: 800; letter-spacing: 1px; text-shadow: 2px 2px 4px rgba(255,255,255,0.8); }
+        p.subtitle { color: #1b263b; font-size: 14px; margin: 5px 0 0 0; font-weight: 600; }
+
+        .input-group { margin-bottom: 15px; transform: translateZ(20px); }
+        input { width: 100%; padding: 16px; font-size: 16px; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 12px; box-sizing: border-box; color: #03045e; font-weight: bold; transition: var(--transition); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+        input::placeholder { color: #4a4e69; font-weight: normal; }
+        input:focus { background: rgba(255, 255, 255, 0.9); border-color: #ffffff; outline: none; box-shadow: 0 0 15px rgba(255, 255, 255, 0.8); }
+
+        /* 6. نبض السونار (Sonar) للزر */
+        .btn-container { position: relative; width: 100%; transform: translateZ(25px); }
+        .btn-container::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 12px; border: 2px solid rgba(2, 62, 138, 0.6);
+            animation: sonarPulse 2s infinite; pointer-events: none; z-index: -1;
+        }
+        @keyframes sonarPulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.15); opacity: 0; }
+        }
+
+        button { width: 100%; padding: 16px; font-size: 17px; background: linear-gradient(135deg, rgba(2, 62, 138, 0.85), rgba(0, 119, 182, 0.85)); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; font-weight: bold; cursor: pointer; transition: var(--transition); box-shadow: 0 4px 15px rgba(2, 62, 138, 0.3); backdrop-filter: blur(5px); position: relative; z-index: 2; }
+        button:hover { background: linear-gradient(135deg, rgba(2, 62, 138, 1), rgba(0, 119, 182, 1)); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(2, 62, 138, 0.5); }
+
+        .result { margin-top: 25px; padding: 20px; border-radius: 15px; display: none; font-weight: bold; text-align: center; line-height: 1.6; border: 1px solid transparent; backdrop-filter: blur(8px); animation: slideIn 0.4s ease-out; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transform: translateZ(15px); }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .danger { background-color: var(--danger-bg); color: var(--danger-text); border-color: rgba(250, 210, 207, 0.8); }
+        .safe { background-color: var(--safe-bg); color: var(--safe-text); border-color: rgba(206, 234, 214, 0.8); }
+        .warning { background-color: rgba(254, 247, 224, 0.85); color: #b06000; border-color: rgba(254, 239, 195, 0.8); }
+
+        .loader { border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid var(--primary-color); border-radius: 50%; width: 32px; height: 32px; animation: spin 1s linear infinite; margin: 15px auto 5px auto; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .arabic-text { display: block; margin-top: 15px; font-size: 15px; color: #03045e; background: rgba(255,255,255,0.85); padding: 12px; border-radius: 10px; font-weight: 600; border: 1px solid rgba(255,255,255,0.5); min-height: 25px;}
+        .english-text { display: block; margin-top: 10px; font-size: 11px; color: #4a4e69; direction: ltr; text-align: left; font-weight: normal; }
+    </style>
+</head>
+<body>
+
+    <div id="magic-particles">
+        <div class="shooting-star" style="top: 10%; left: 80%;"></div>
+    </div>
+
+    <div class="container" id="main-container">
+        <div class="header-area">
+            <svg class="flower-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 22C12 22 10.5 17 7 14.5C3.5 12 2 9 3 6.5C4 4 7 3.5 9.5 5.5C12 7.5 12 10 12 10C12 10 12 7.5 14.5 5.5C17 3.5 20 4 21 6.5C22 9 20.5 12 17 14.5C13.5 17 12 22 12 22Z" fill="#ff758f"/>
+                <path d="M12 22C12 22 10.5 17 7 14.5C3.5 12 5 8 7 8C9 8 12 10 12 10" fill="#ff4d6d" fill-opacity="0.6"/>
+                <path d="M12 22C12 22 13.5 17 17 14.5C20.5 12 19 8 17 8C15 8 12 10 12 10" fill="#ff4d6d" fill-opacity="0.6"/>
+                <circle cx="12" cy="18" r="1.5" fill="#fff" fill-opacity="0.5"/>
+            </svg>
+            <h2>Leen Pharmacy</h2>
+            <p class="subtitle">دليلك الشخصي لتداخل الأدوية</p>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="drug1" placeholder="الدواء الأول (E.g., Aspirin)">
+        </div>
+        <div class="input-group">
+            <input type="text" id="drug2" placeholder="الدواء الثاني (E.g., Warfarin)">
+        </div>
+        
+        <div class="btn-container">
+            <button onclick="checkInteraction()">افحص التداخل</button>
+        </div>
+        
+        <div id="loader" class="loader"></div>
+        
+        <div id="resultBox" class="result">
+            <div id="resultHeader"></div>
+            <span id="arabicBox" class="arabic-text"></span>
+            <span id="englishBox" class="english-text"></span>
+        </div>
+    </div>
+
+    <script>
+        // 1. توليد السحر الثابت (الفقاعات، الغبار، البتلات)
+        function createMagic() {
+            const container = document.getElementById('magic-particles');
+            for(let i=0; i<10; i++) {
+                let bubble = document.createElement('div'); bubble.className = 'bubble';
+                bubble.style.left = Math.random() * 100 + 'vw'; bubble.style.width = (Math.random() * 20 + 10) + 'px'; bubble.style.height = bubble.style.width; bubble.style.animationDuration = (Math.random() * 6 + 4) + 's'; bubble.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(bubble);
+            }
+            for(let i=0; i<25; i++) {
+                let dust = document.createElement('div'); dust.className = 'dust';
+                dust.style.left = Math.random() * 100 + 'vw'; dust.style.top = Math.random() * 100 + 'vh'; dust.style.width = (Math.random() * 4 + 2) + 'px'; dust.style.height = dust.style.width; dust.style.animationDuration = (Math.random() * 3 + 2) + 's'; dust.style.animationDelay = (Math.random() * 2) + 's';
+                container.appendChild(dust);
+            }
+            for(let i=0; i<8; i++) {
+                let petal = document.createElement('div'); petal.className = 'petal';
+                petal.style.left = Math.random() * 100 + 'vw'; petal.style.width = (Math.random() * 10 + 10) + 'px'; petal.style.height = (Math.random() * 10 + 10) + 'px'; petal.style.animationDuration = (Math.random() * 10 + 5) + 's'; petal.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(petal);
+            }
+        }
+        window.onload = createMagic;
+
+        // 2. تفاعل اللمس: تموج الماء + الأثر المضيء
+        function handleTouch(e) {
+            let x = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            let y = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            
+            // الأثر المضيء
+            let trail = document.createElement('div');
+            trail.className = 'trail';
+            trail.style.left = x + 'px'; trail.style.top = y + 'px';
+            document.body.appendChild(trail);
+            setTimeout(() => trail.remove(), 800);
+
+            // تموج الماء (عند النقر فقط)
+            if (e.type === 'click') {
+                let ripple = document.createElement('div');
+                ripple.className = 'ripple';
+                ripple.style.left = x + 'px'; ripple.style.top = y + 'px';
+                document.body.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 800);
+            }
+        }
+        document.addEventListener('mousemove', handleTouch);
+        document.addEventListener('touchmove', handleTouch);
+        document.addEventListener('click', handleTouch);
+
+        // 3. تأثير 3D Parallax للموبايل (باستخدام حساسات الحركة) والكمبيوتر (الماوس)
+        const card = document.getElementById('main-container');
+        window.addEventListener('deviceorientation', (e) => {
+            let yAxis = e.beta ? e.beta / 5 : 0; // إمالة أمامية خلفية
+            let xAxis = e.gamma ? e.gamma / -5 : 0; // إمالة يمين يسار
+            // تقييد الزوايا لمنع الانقلاب
+            if (yAxis > 10) yAxis = 10; if (yAxis < -10) yAxis = -10;
+            if (xAxis > 10) xAxis = 10; if (xAxis < -10) xAxis = -10;
+            card.style.transform = `perspective(1000px) rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+        document.addEventListener('mousemove', (e) => {
+            let xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+            let yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+            card.style.transform = `perspective(1000px) rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // 4. تأثير الكتابة الذكية (Typing Effect)
+        function typeWriter(text, elementId, speed) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    el.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // 5. المنطق الأساسي للتطبيق
+        async function checkInteraction() {
+            const drug1 = document.getElementById('drug1').value.trim().toLowerCase();
+            const drug2 = document.getElementById('drug2').value.trim().toLowerCase();
+            const resultBox = document.getElementById('resultBox');
+            const loader = document.getElementById('loader');
+            const mainContainer = document.getElementById('main-container');
+
+            if(!drug1 || !drug2) {
+                alert("فضلاً، أدخل اسم الدواءين معاً بالإنجليزية.");
+                return;
+            }
+
+            document.body.classList.remove('danger-mode', 'safe-mode');
+            mainContainer.classList.remove('shake-danger', 'glow-safe');
+            resultBox.style.display = "none";
+            loader.style.display = "block";
+
+            try {
+                const res1 = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${drug1}`);
+                const data1 = await res1.json();
+                const rxcui1 = data1.idGroup.rxnormId ? data1.idGroup.rxnormId[0] : null;
+
+                const res2 = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${drug2}`);
+                const data2 = await res2.json();
+                const rxcui2 = data2.idGroup.rxnormId ? data2.idGroup.rxnormId[0] : null;
+
+                if(!rxcui1 || !rxcui2) {
+                    loader.style.display = "none";
+                    showResult("⚠️ لم يتم التعرف على أحد الأدوية.", "warning", "يرجى التأكد من الإملاء الإنجليزي الصحيح.", "");
+                    return;
+                }
+
+                const interRes = await fetch(`https://rxnav.nlm.nih.gov/REST/interaction/list.json?rxcuis=${rxcui1}+${rxcui2}`);
+                const interData = await interRes.json();
+                loader.style.display = "none";
+
+                if(interData.fullInteractionTypeGroup) {
+                    const englishDesc = interData.fullInteractionTypeGroup[0].fullInteractionType[0].interactionPair[0].description;
+                    let arabicDesc = "";
+                    try {
+                        const transRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishDesc)}&langpair=en|ar`);
+                        const transData = await transRes.json();
+                        arabicDesc = transData.responseData.translatedText;
+                    } catch(e) {
+                        arabicDesc = "حدث خطأ في الترجمة التلقائية.";
+                    }
+                    showResult("🚫 <b>تحذير: يوجد تداخل دوائي!</b>", "danger", arabicDesc, `<b>Original:</b><br>${englishDesc}`);
+                } else {
+                    showResult("✅ <b>آمن إجمالاً</b>", "safe", "لا توجد تداخلات خطيرة مسجلة لهذا الدمج في قاعدة البيانات.", "");
+                }
+
+            } catch (error) {
+                loader.style.display = "none";
+                showResult("❌ خطأ", "danger", "حدث خطأ غير متوقع. تأكد من اتصال الإنترنت.", "");
+            }
+        }
+
+        function showResult(headerHTML,
